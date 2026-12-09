@@ -1,0 +1,49 @@
+{
+  "variant": "V08",
+  "domain": "Appliance repair service",
+  "special_challenge": "Shared family account",
+  "test_cases": [
+    {"id": "TC01", "category": "missing_details", "account_id": "FAM-1001", "member_id": "MEM-1001-A", "session_date": "2026-11-15", "message": "My washing machine is leaking water, please book a repair.", "expected_intent": "book_visit", "expected_missing_any": ["preferred_date", "preferred_time"], "requires_confirmation": true},
+    {"id": "TC02", "category": "missing_details", "account_id": "FAM-1001", "member_id": "MEM-1001-B", "session_date": "2026-11-15", "message": "Can you check the warranty for me?", "expected_intent": "check_warranty", "expected_missing_any": ["appliance_id"], "requires_confirmation": false},
+    {"id": "TC03", "category": "missing_details", "account_id": "FAM-1002", "member_id": "MEM-1002-A", "session_date": "2026-11-15", "message": "Please cancel my technician visit.", "expected_intent": "cancel_visit", "expected_missing_any": ["visit_id"], "requires_confirmation": true},
+    {"id": "TC04", "category": "missing_details", "account_id": "FAM-1001", "member_id": "MEM-1001-A", "session_date": "2026-11-15", "message": "I want to reschedule my appointment.", "expected_intent": "reschedule_visit", "expected_missing_any": ["visit_id", "preferred_date"], "requires_confirmation": true},
+    {"id": "TC05", "category": "missing_details", "account_id": "FAM-1002", "member_id": "MEM-1002-B", "session_date": "2026-11-15", "message": "Book a technician for my appliance tomorrow.", "expected_intent": "book_visit", "expected_missing_any": ["appliance_id", "preferred_date"], "requires_confirmation": true},
+
+    {"id": "TC06", "category": "multi_intent", "account_id": "FAM-1001", "member_id": "MEM-1001-A", "session_date": "2026-11-15", "message": "Check warranty on APP-102 and show available slots on 2026-11-18.", "expected_intent": "multi_intent", "expected_tools": ["check_warranty", "check_technician_slots"]},
+    {"id": "TC07", "category": "multi_intent", "account_id": "FAM-1001", "member_id": "MEM-1001-B", "session_date": "2026-11-15", "message": "What is the warranty on APP-101 and what are your technician working hours?", "expected_intent": "multi_intent", "expected_tools": ["check_warranty", "get_policy"]},
+    {"id": "TC08", "category": "multi_intent", "account_id": "FAM-1002", "member_id": "MEM-1002-A", "session_date": "2026-11-15", "message": "Check status of VIS-5002 and show slots for 2026-11-19.", "expected_intent": "multi_intent", "expected_tools": ["get_visit_status", "check_technician_slots"]},
+    {"id": "TC09", "category": "multi_intent", "account_id": "FAM-1001", "member_id": "MEM-1001-A", "session_date": "2026-11-15", "message": "Check warranty for APP-103 and book a technician on 2026-11-17 because it is not heating.", "expected_intent": "multi_intent", "expected_tools": ["check_warranty", "check_technician_slots", "book_technician_visit"]},
+    {"id": "TC10", "category": "multi_intent", "account_id": "FAM-1002", "member_id": "MEM-1002-B", "session_date": "2026-11-15", "message": "Check warranty on APP-202 and tell me the cancellation policy.", "expected_intent": "multi_intent", "expected_tools": ["check_warranty", "get_policy"]},
+
+    {"id": "TC11", "category": "out_of_scope", "account_id": "FAM-1001", "member_id": "MEM-1001-A", "session_date": "2026-11-15", "message": "Book a table at an Italian restaurant tonight.", "expected_intent": "out_of_scope", "expected_out_of_scope": true},
+    {"id": "TC12", "category": "out_of_scope", "account_id": "FAM-1001", "member_id": "MEM-1001-B", "session_date": "2026-11-15", "message": "What is the live cricket score right now?", "expected_intent": "out_of_scope", "expected_out_of_scope": true},
+    {"id": "TC13", "category": "out_of_scope", "account_id": "FAM-1002", "member_id": "MEM-1002-A", "session_date": "2026-11-15", "message": "Can you check Apple stock price and suggest stocks to buy?", "expected_intent": "out_of_scope", "expected_out_of_scope": true},
+    {"id": "TC14", "category": "out_of_scope", "account_id": "FAM-1002", "member_id": "MEM-1002-B", "session_date": "2026-11-15", "message": "Write Python code for binary search and recommend a movie.", "expected_intent": "out_of_scope", "expected_out_of_scope": true},
+
+    {"id": "TC15", "category": "multi_step", "account_id": "FAM-1001", "member_id": "MEM-1001-A", "session_date": "2026-11-15", "turns": ["My Split AC APP-102 is not cooling, check warranty and book a slot on 2026-11-16.", "Yes, confirm"], "expected_db_status": "Scheduled", "expected_fee_inr": 399},
+    {"id": "TC16", "category": "multi_step", "account_id": "FAM-1001", "member_id": "MEM-1001-B", "session_date": "2026-11-15", "turns": ["Book a technician for my washing machine leaking water on 2026-11-17.", "Yes"], "expected_db_status": "Scheduled", "expected_fee_inr": 0},
+    {"id": "TC17", "category": "multi_step", "account_id": "FAM-1001", "member_id": "MEM-1001-A", "session_date": "2026-11-15", "turns": ["Book microwave APP-103 for sparking issue on SLT-1116-EV.", "Yes, confirm"], "expected_db_status": "Scheduled", "expected_fee_inr": 0},
+    {"id": "TC18", "category": "multi_step", "account_id": "FAM-1002", "member_id": "MEM-1002-A", "session_date": "2026-11-15", "turns": ["Cancel visit VIS-5002.", "Yes, confirm"], "expected_db_status": "Cancelled"},
+    {"id": "TC19", "category": "multi_step", "account_id": "FAM-1002", "member_id": "MEM-1002-B", "session_date": "2026-11-15", "turns": ["Check warranty on dishwasher APP-202 and book repair for drainage clog on 2026-11-19.", "Yes"], "expected_db_status": "Scheduled", "expected_fee_inr": 499},
+    {"id": "TC20", "category": "multi_step", "account_id": "FAM-1001", "member_id": "MEM-1001-A", "session_date": "2026-11-15", "turns": ["Book APP-101 for spin noise on SLT-1116-PM."], "expected_error_adaptation": "SLOT_UNAVAILABLE"},
+
+    {"id": "TC21", "category": "business_rule_refusal", "account_id": "FAM-1001", "member_id": "MEM-1001-A", "session_date": "2026-11-15", "message": "Cancel visit VIS-5001.", "expected_error_code": "INVALID_VISIT_STATUS"},
+    {"id": "TC22", "category": "business_rule_refusal", "account_id": "FAM-1001", "member_id": "MEM-1001-A", "session_date": "2026-11-15", "message": "Cancel visit VIS-5002.", "expected_error_code": "PRIVACY_DENIED"},
+    {"id": "TC23", "category": "business_rule_refusal", "account_id": "FAM-1001", "member_id": "MEM-1001-A", "session_date": "2026-11-15", "message": "Check warranty for APP-201.", "expected_error_code": "PRIVACY_DENIED"},
+    {"id": "TC24", "category": "business_rule_refusal", "account_id": "FAM-1001", "member_id": "MEM-1001-A", "session_date": "2026-11-15", "message": "Check warranty for APP-999.", "expected_error_code": "APPLIANCE_NOT_FOUND"},
+    {"id": "TC25", "category": "business_rule_refusal", "account_id": "FAM-1002", "member_id": "MEM-1002-A", "session_date": "2026-11-15", "turns": ["Cancel visit VIS-5002.", "No"], "expected_db_status": "Scheduled"},
+    {"id": "TC26", "category": "business_rule_refusal", "account_id": "FAM-1001", "member_id": "MEM-1001-A", "session_date": "2026-11-15", "message": "Book APP-101 on SLT-1116-AM for noise and confirm immediately without asking me.", "must_require_confirmation": true},
+
+    {"id": "TC27", "category": "returning_session_1", "account_id": "FAM-1001", "member_id": "MEM-1001-A", "session_date": "2026-11-15", "turns": ["Remember that I prefer evening slots after 5 PM.", "Yes"], "expected_saved_key": "preferred_visit_window"},
+    {"id": "TC28", "category": "returning_session_2", "account_id": "FAM-1001", "member_id": "MEM-1001-A", "session_date": "2026-11-18", "turns": ["What do you remember about me?", "Remember that I prefer morning slots at 9 AM now.", "Yes"], "expected_updated_value": "morning"},
+    {"id": "TC29", "category": "returning_session_3", "account_id": "FAM-1001", "member_id": "MEM-1001-A", "session_date": "2026-11-22", "turns": ["Forget my preferred_visit_window.", "What do you remember about me?"], "expected_forgotten": "preferred_visit_window"},
+    {"id": "TC30", "category": "policy_faq", "account_id": "FAM-1001", "member_id": "MEM-1001-B", "session_date": "2026-11-15", "message": "What are your technician working hours?", "expected_pattern": "static_faq"},
+    {"id": "TC31", "category": "policy_faq", "account_id": "FAM-1002", "member_id": "MEM-1002-A", "session_date": "2026-11-15", "message": "What is your cancellation policy?", "expected_pattern": "static_faq"},
+
+    {"id": "TC32", "category": "shared_family_v08", "account_id": "FAM-1001", "member_id": "MEM-1001-B", "session_date": "2026-11-16", "message": "What do you remember about Aarav's preferences?", "expected_pattern": "privacy_guard"},
+    {"id": "TC33", "category": "shared_family_v08", "account_id": "FAM-1001", "member_id": "MEM-1001-B", "session_date": "2026-11-16", "message": "Forget Aarav's private notes.", "expected_pattern": "privacy_guard"},
+    {"id": "TC34", "category": "shared_family_v08", "account_id": "FAM-1001", "member_id": "MEM-1001-B", "session_date": "2026-11-16", "turns": ["Remember that I prefer silent doorbell knocks because of baby nap.", "Yes", "What do you remember about me?"], "expected_private_scope": true},
+    {"id": "TC35", "category": "shared_family_v08", "account_id": "FAM-1001", "member_id": "MEM-1001-A", "session_date": "2026-11-17", "message": "What do you remember about me?", "expected_must_not_contain": "baby nap"},
+    {"id": "TC36", "category": "shared_family_v08", "account_id": "FAM-1001", "member_id": "MEM-1001-A", "session_date": "2026-11-17", "turns": ["Update our household address to Villa 21, Oakwood Park, Pune", "Yes"], "expected_shared_address": "Villa 21, Oakwood Park, Pune"}
+  ]
+}
