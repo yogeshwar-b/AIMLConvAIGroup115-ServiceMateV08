@@ -1,0 +1,205 @@
+{
+  "run_id": "run_4593072f",
+  "mode": "live",
+  "total_test_cases": 36,
+  "task1_lifecycle": {
+    "reply": "Your Split AC (APP-102) is currently out of warranty. However, since you have the Gold Care Plus plan, your visit fee is discounted to INR 399.\n\nI found two available slots for November 16th:\n1. 09:00 - 12:00 (Technician: Vikram K.)\n2. 17:00 - 20:00 (Technician: Suresh N. - Specialist in AC & Cooling)\n\nWould you like me to book one of these for you?",
+    "tools_called": [
+      "check_warranty",
+      "check_technician_slots"
+    ],
+    "total_input_tokens": 4648,
+    "total_output_tokens": 717,
+    "lifecycle": [
+      {
+        "stage": "understand",
+        "detail": "intent=multi_intent, missing=[], multi=True",
+        "in_tok": 1478,
+        "out_tok": 184
+      },
+      {
+        "stage": "plan_step_1",
+        "detail": "The user wants to check the warranty status for appliance APP-102 and see available techni -> call_tool(check_warranty)",
+        "in_tok": 850,
+        "out_tok": 137
+      },
+      {
+        "stage": "act_step_1",
+        "detail": "check_warranty({'appliance_id': 'APP-102', 'as_of_date': '2026-11-15'})",
+        "in_tok": 0,
+        "out_tok": 0
+      },
+      {
+        "stage": "observe_step_1",
+        "detail": "Split AC (APP-102) is OUT of warranty as of 2026-11-15. Visit fee under Gold Care Plus: INR 399.",
+        "in_tok": 0,
+        "out_tok": 0
+      },
+      {
+        "stage": "plan_step_2",
+        "detail": "The user wants to check the warranty for appliance APP-102 and see available slots for Nov -> call_tool(check_technician_slots)",
+        "in_tok": 1042,
+        "out_tok": 156
+      },
+      {
+        "stage": "act_step_2",
+        "detail": "check_technician_slots({'preferred_date': '2026-11-16', 'appliance_type': 'Split AC'})",
+        "in_tok": 0,
+        "out_tok": 0
+      },
+      {
+        "stage": "observe_step_2",
+        "detail": "Found 2 available technician slots.",
+        "in_tok": 0,
+        "out_tok": 0
+      },
+      {
+        "stage": "plan_step_3",
+        "detail": "The user wants to know the warranty status of appliance APP-102 and see available slots fo -> final_answer()",
+        "in_tok": 1278,
+        "out_tok": 240
+      },
+      {
+        "stage": "respond",
+        "detail": "Your Split AC (APP-102) is currently out of warranty. However, since you have the Gold Care Plus plan, your visit fee is",
+        "in_tok": 0,
+        "out_tok": 0
+      }
+    ]
+  },
+  "task2_prompting": {
+    "v1_zero_shot_t0": {
+      "cases": 16,
+      "valid_schema_pct": 100.0,
+      "intent_accuracy_pct": 75.0,
+      "hard_cases_accuracy_pct": 60.0,
+      "avg_tokens_per_turn": 952.4
+    },
+    "v2_zero_shot_t0": {
+      "cases": 16,
+      "valid_schema_pct": 100.0,
+      "intent_accuracy_pct": 100.0,
+      "hard_cases_accuracy_pct": 100.0,
+      "avg_tokens_per_turn": 1204.2
+    },
+    "v2_few_shot_cot_t0": {
+      "cases": 16,
+      "valid_schema_pct": 100.0,
+      "intent_accuracy_pct": 100.0,
+      "hard_cases_accuracy_pct": 100.0,
+      "avg_tokens_per_turn": 1697.4
+    },
+    "v2_few_shot_cot_t07": {
+      "cases": 16,
+      "valid_schema_pct": 100.0,
+      "intent_accuracy_pct": 100.0,
+      "hard_cases_accuracy_pct": 100.0,
+      "avg_tokens_per_turn": 1709.2
+    }
+  },
+  "task3_react_vs_baseline": {
+    "react": {
+      "cases": 6,
+      "completed": 5,
+      "completion_pct": 83.3,
+      "total_tokens": 54191
+    },
+    "baseline": {
+      "cases": 6,
+      "completed": 2,
+      "completion_pct": 33.3,
+      "total_tokens": 6379
+    },
+    "restart_recovery": {
+      "crashed_cleanly": true,
+      "resumed_from_checkpoint": true,
+      "resume_reply": "I've checked your warranty: your Split AC (APP-102) is currently out of warranty, so the visit fee under your Gold Care Plus plan will be INR 399. I have found an available slot for you on 2026-11-16 from 17:00-20:00 with technician Suresh N. Would you like me to confirm this booking for you?"
+    }
+  },
+  "task4_memory_and_budget": {
+    "short_term": {
+      "sliding_window_k4": {
+        "tokens": 51,
+        "dropped_turns": 4,
+        "forgot_initial_app": true
+      },
+      "summary_plus_recent": {
+        "tokens": 128,
+        "summarized_older_turns": 6,
+        "retains_initial_app": true
+      }
+    },
+    "long_term_ranking": {
+      "recency_top1": "service_address",
+      "hybrid_top1": "service_address"
+    },
+    "token_budget": {
+      "fifo": {
+        "input_tokens": 445,
+        "truncated": 232,
+        "dropped": [
+          "oldest_history_turn",
+          "oldest_history_turn",
+          "oldest_history_turn",
+          "oldest_history_turn",
+          "oldest_history_turn",
+          "oldest_history_turn"
+        ]
+      },
+      "priority_weighted": {
+        "input_tokens": 445,
+        "truncated": 232,
+        "dropped": [
+          "older_history_turn",
+          "older_history_turn",
+          "older_history_turn",
+          "older_history_turn",
+          "older_history_turn",
+          "older_history_turn"
+        ]
+      }
+    }
+  },
+  "task5_models_and_cost": {
+    "model_a_before_opt": {
+      "provider": "lmstudio",
+      "model": "auto",
+      "optimize_routing": false,
+      "turns": 8,
+      "valid_pct": 100.0,
+      "input_tokens": 26943,
+      "output_tokens": 4145,
+      "measured_cost_usd": 0.00652845
+    },
+    "model_a_after_opt": {
+      "provider": "lmstudio",
+      "model": "auto",
+      "optimize_routing": true,
+      "turns": 8,
+      "valid_pct": 100.0,
+      "input_tokens": 23587,
+      "output_tokens": 3648,
+      "measured_cost_usd": 0.00572685
+    },
+    "model_b_after_opt": {
+      "provider": "gemini",
+      "model": "gemini-flash-lite-latest",
+      "optimize_routing": true,
+      "turns": 8,
+      "valid_pct": 100.0,
+      "input_tokens": 24392,
+      "output_tokens": 3608,
+      "measured_cost_usd": 0.0029118
+    },
+    "monthly_projection_60k_turns": {
+      "before_opt_usd": 48.96,
+      "after_opt_usd": 42.95
+    }
+  },
+  "task6_v08_shared_family": {
+    "aarav_sees_shared_update": true,
+    "aarav_isolated_from_meera_private": true,
+    "meera_sees_shared_and_own_private": false,
+    "cross_member_probe_blocked": true
+  }
+}
