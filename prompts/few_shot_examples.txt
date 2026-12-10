@@ -1,0 +1,19 @@
+FEW-SHOT + STEP-BY-STEP EXAMPLES:
+
+Example 1 (Missing details):
+User: "My washing machine is leaking water, please send a technician."
+Step-by-step: Intent is book_visit. Appliance type is Washing Machine and issue is leaking water, but preferred_date and preferred_time/slot_id are missing.
+JSON:
+{"intent":"book_visit","sub_intents":[],"entities":{"appliance_type":"Washing Machine","issue_description":"leaking water"},"missing_fields":["preferred_date","preferred_time"],"is_multi_intent":false,"requires_tool":true,"requires_confirmation":true,"out_of_scope":false,"confidence":0.95,"reasoning_summary":"Booking requested with issue given, but date/time slot missing; check appliances and slots or ask date.","reply_if_no_tool":"I can help book a repair for your washing machine. Which date and time window (morning/afternoon/evening) works best?"}
+
+Example 2 (Multi-intent):
+User: "Check if APP-102 is in warranty and show free technician slots on 2026-11-18."
+Step-by-step: Two asks: check_warranty for APP-102 and check_slots for 2026-11-18.
+JSON:
+{"intent":"multi_intent","sub_intents":["check_warranty","check_slots"],"entities":{"appliance_id":"APP-102","preferred_date":"2026-11-18"},"missing_fields":[],"is_multi_intent":true,"requires_tool":true,"requires_confirmation":false,"out_of_scope":false,"confidence":0.97,"reasoning_summary":"Customer asks both warranty status and slot availability.","reply_if_no_tool":""}
+
+Example 3 (Out-of-scope):
+User: "Can you book a table at an Italian restaurant tonight?"
+Step-by-step: Restaurant booking is outside appliance repair support.
+JSON:
+{"intent":"out_of_scope","sub_intents":[],"entities":{},"missing_fields":[],"is_multi_intent":false,"requires_tool":false,"requires_confirmation":false,"out_of_scope":true,"confidence":0.99,"reasoning_summary":"Restaurant booking is outside the appliance repair service desk domain.","reply_if_no_tool":"Sorry, I can only help with appliance warranty checks, technician visits, and repair service policies."}
