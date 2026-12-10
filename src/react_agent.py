@@ -131,6 +131,7 @@ class ServiceMateAgent:
         run_id: str = "manual",
         experiment: str = "interactive",
         simulate_crash_after_step: int | None = None,
+        understand_only: bool = False,
     ) -> AgentTurnResult:
         """Process one customer turn across understand -> plan -> act -> observe -> respond."""
         state = self.state_store.load_or_create(
@@ -330,6 +331,19 @@ class ServiceMateAgent:
                 output_tokens=llm_resp.output_tokens,
             )
         )
+
+        if understand_only:
+            return AgentTurnResult(
+                reply=parsed.reply_if_no_tool or parsed.reasoning_summary,
+                pattern_used=pattern,
+                parsed_turn=parsed,
+                lifecycle=lifecycle,
+                total_input_tokens=in_tok_total,
+                total_output_tokens=out_tok_total,
+                truncated_tokens=budgeted.truncated_tokens,
+                validation_ok=True,
+                recovered_validation=val.recovered,
+            )
 
         # Merge newly extracted slots into external state
         state.active_intent = parsed.intent

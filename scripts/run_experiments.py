@@ -97,6 +97,7 @@ def run_task2_prompt_experiments(provider: str, db_path: Path, log_path: Path, r
                 session_date=tc["session_date"],
                 run_id=run_id,
                 experiment=f"task2_{label}",
+                understand_only=True,
             )
             tok_sum += res.total_input_tokens + res.total_output_tokens
             if res.validation_ok:
@@ -342,7 +343,14 @@ def run_task5_model_and_optimization(
     settings = get_settings()
     model_a = _run_model(primary_provider, None, False, "task5_modelA_unopt")
     model_a_opt = _run_model(primary_provider, None, True, "task5_modelA_opt")
-    sec_model = settings.groq_model_primary if secondary_provider == "groq" else ("mock-fast" if secondary_provider == "mock" else None)
+    if secondary_provider == "groq":
+        sec_model = settings.groq_model_primary
+    elif secondary_provider == "lmstudio":
+        sec_model = settings.lmstudio_model_primary
+    elif secondary_provider == "mock":
+        sec_model = "mock-fast"
+    else:
+        sec_model = None
     model_b = _run_model(secondary_provider, sec_model, True, "task5_modelB_opt")
 
     # Monthly cost projection: 500 sessions/day * 4 turns/session * 30 days = 60,000 turns/month

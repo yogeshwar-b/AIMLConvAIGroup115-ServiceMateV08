@@ -37,6 +37,9 @@ class Settings:
     groq_api_key: str = os.getenv("GROQ_API_KEY", "")
     groq_model_primary: str = os.getenv("GROQ_MODEL_PRIMARY", "openai/gpt-oss-120b")
     groq_model_fast: str = os.getenv("GROQ_MODEL_FAST", "openai/gpt-oss-20b")
+    lmstudio_base_url: str = os.getenv("LMSTUDIO_BASE_URL", "http://localhost:1234/v1")
+    lmstudio_model_primary: str = os.getenv("LMSTUDIO_MODEL_PRIMARY", "auto")
+    lmstudio_model_fast: str = os.getenv("LMSTUDIO_MODEL_FAST", "auto")
     db_path: Path = PROJECT_ROOT / os.getenv("SERVICEMATE_DB_PATH", "data/servicemate.db")
     log_path: Path = PROJECT_ROOT / os.getenv("SERVICEMATE_LOG_PATH", "logs/servicemate_runs.jsonl")
     token_budget: int = int(os.getenv("SERVICEMATE_TOKEN_BUDGET", "4000"))
@@ -54,6 +57,9 @@ def get_settings() -> Settings:
         groq_api_key=os.getenv("GROQ_API_KEY", ""),
         groq_model_primary=os.getenv("GROQ_MODEL_PRIMARY", "openai/gpt-oss-120b"),
         groq_model_fast=os.getenv("GROQ_MODEL_FAST", "openai/gpt-oss-20b"),
+        lmstudio_base_url=os.getenv("LMSTUDIO_BASE_URL", "http://localhost:1234/v1"),
+        lmstudio_model_primary=os.getenv("LMSTUDIO_MODEL_PRIMARY", "auto"),
+        lmstudio_model_fast=os.getenv("LMSTUDIO_MODEL_FAST", "auto"),
         db_path=PROJECT_ROOT / os.getenv("SERVICEMATE_DB_PATH", "data/servicemate.db"),
         log_path=PROJECT_ROOT / os.getenv("SERVICEMATE_LOG_PATH", "logs/servicemate_runs.jsonl"),
         token_budget=int(os.getenv("SERVICEMATE_TOKEN_BUDGET", "4000")),

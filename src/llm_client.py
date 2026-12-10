@@ -71,6 +71,8 @@ class LLMClient:
             return self.settings.gemini_model_fast if tier == "fast" else self.settings.gemini_model_primary
         if self.provider == "groq":
             return self.settings.groq_model_fast if tier == "fast" else self.settings.groq_model_primary
+        if self.provider == "lmstudio":
+            return self.settings.lmstudio_model_fast if tier == "fast" else self.settings.lmstudio_model_primary
         return "mock-fast" if tier == "fast" else "mock-primary"
 
     def generate(
@@ -106,6 +108,8 @@ class LLMClient:
                 resp = self._call_groq(system_prompt, user_prompt, groq_fallback, temperature, max_output_tokens)
         elif self.provider == "groq":
             resp = self._call_groq(system_prompt, user_prompt, chosen_model, temperature, max_output_tokens)
+        elif self.provider == "lmstudio":
+            resp = self._call_lmstudio(system_prompt, user_prompt, chosen_model, temperature, max_output_tokens)
         else:
             resp = LLMResponse(
                 text="",
@@ -115,7 +119,7 @@ class LLMClient:
                 output_tokens=0,
                 latency_ms=0.0,
                 success=False,
-                error=f"Unsupported provider '{self.provider}'. Use gemini, groq, or mock.",
+                error=f"Unsupported provider '{self.provider}'. Use gemini, groq, lmstudio, or mock.",
             )
 
         if resp.latency_ms <= 0:
@@ -303,6 +307,87 @@ class LLMClient:
             success=False,
             error=last_err,
         )
+
+    def _resolve_lmstudio_model(self, requested: str) -> str:
+        """If model is 'auto' or blank, pick the first loaded model from LM Studio /v1/models."""
+        if requested and requested not in ("auto", "local-model"):
+            return requested
+        cached = getattr(self, "_lmstudio_cached_model", None)
+        if cached:
+            return cached
+        base = self.settings.lmstudio_base_url.rstrip("/")
+        try:
+            r = requests.get(f"{base}/models", timeout=5)
+            r.raise_for_status()
+            models = r.json().get("data", [])
+            if models and models[0].get("id"):
+                self._lmstudio_cached_model = models[0]["id"]
+                return self._lmstudio_cached_model
+        except Exception:
+            pass
+        return "local-model"
+
+    def _call_lmstudio(
+        self,
+        system_prompt: str,
+        user_prompt: str,
+        model: str,
+        temperature: float,
+        max_output_tokens: int,
+    ) -> LLMResponse:
+        """Call local LM Studio OpenAI-compatible server with zero artificial rate-limit sleep."""
+        base = self.settings.lmstudio_base_url.rstrip("/")
+        active_model = self._resolve_lmstudio_model(model)
+        url = f"{base}/chat/completions"
+        payload: dict[str, Any] = {
+            "model": active_model,
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+            "temperature": temperature,
+            "max_tokens": max(max_output_tokens, 1200),
+            "reasoning_effort": "none",
+        }
+        headers = {"Content-Type": "application/json"}
+
+        t0 = time.perf_counter()
+        try:
+            r = requests.post(url, json=payload, headers=headers, timeout=120)
+            if r.status_code == 400:
+                # Some non-reasoning models reject reasoning_effort; retry cleanly without it
+                payload.pop("reasoning_effort", None)
+                r = requests.post(url, json=payload, headers=headers, timeout=120)
+            latency = (time.perf_counter() - t0) * 1000.0
+            r.raise_for_status()
+            body = r.json()
+            raw_text = body["choices"][0]["message"]["content"]
+            # Strip <think>...</think> blocks if a reasoning model (e.g., Qwen3/R1) is loaded locally
+            clean_text = re.sub(r"<think>.*?</think>", "", raw_text, flags=re.DOTALL).strip()
+            usage = body.get("usage", {})
+            in_tok = int(usage.get("prompt_tokens") or estimate_tokens(system_prompt + user_prompt))
+            out_tok = int(usage.get("completion_tokens") or estimate_tokens(clean_text))
+            return LLMResponse(
+                text=clean_text,
+                provider="lmstudio",
+                model=body.get("model", active_model),
+                input_tokens=in_tok,
+                output_tokens=out_tok,
+                latency_ms=latency,
+                success=bool(clean_text),
+                error="" if clean_text else "Empty response from LM Studio",
+            )
+        except Exception as exc:
+            return LLMResponse(
+                text="",
+                provider="lmstudio",
+                model=active_model,
+                input_tokens=estimate_tokens(system_prompt + user_prompt),
+                output_tokens=0,
+                latency_ms=(time.perf_counter() - t0) * 1000.0,
+                success=False,
+                error=f"LM Studio error at {url}: {exc}",
+            )
 
     def _call_mock(self, system_prompt: str, user_prompt: str, model: str, phase: str) -> LLMResponse:
         """Deterministic offline simulator for automated verification without consuming API quota."""
